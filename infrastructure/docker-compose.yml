@@ -1,0 +1,50 @@
+# Starter stack. Postgres is NOT defined here: use your existing Postgres container (port 5433),
+# created via infrastructure/postgres/create-databases.sh.
+# Usage:  cp .env.example .env   (in repo root)   then   docker compose -f infrastructure/docker-compose.yml --env-file .env up -d
+name: mini-order-management
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management            # pin an exact tag once chosen; never use latest
+    container_name: mom-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # management UI
+      - "127.0.0.1:15692:15692"   # Prometheus metrics (plugin)
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [mom-net]
+
+  # Milestone 3: Gateway rate limiter
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: mom-redis
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 3s
+  #     retries: 5
+  #   networks: [mom-net]
+
+  # Milestone 6: add the application services using the Jib images (mom/<service>:0.1.0-SNAPSHOT, built by
+  # infrastructure/build-images.sh), then docker-compose.observability.yml
+  # (Prometheus, Loki, Tempo, Alloy, Grafana). To let containers reach your existing Postgres:
+  #   docker network connect mom-net <your-postgres-container>
+
+volumes:
+  rabbit-data:
+
+networks:
+  mom-net:
+    name: mom-net

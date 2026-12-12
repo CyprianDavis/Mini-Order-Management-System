@@ -1,0 +1,34 @@
+# Milestone 1 local settings. From Milestone 3 move shared/service settings into ../config-repo.
+spring:
+  application:
+    name: inventory-service
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/inventory_db
+    username: inventory_user
+    password: ${INVENTORY_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8082
+  error:
+    include-stacktrace: never
+
+management:
+  server:
+    port: 9082
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  currency: USD

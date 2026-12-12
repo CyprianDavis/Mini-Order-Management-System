@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Spring Boot supplies plugin config, UTF-8, Java release flag and its dependency BOM -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.0.9</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.davis</groupId>
+  <artifactId>mini-order-management</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Mini Order Management System</name>
+  <description>Parent build for the Mini Order Management System microservices</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <spring-cloud.version>2025.1.4</spring-cloud.version>
+    <jib.version>3.5.1</jib.version>
+    <image.registry>mom</image.registry>   <!-- local image prefix, e.g. mom/order-service; set to a registry path to push -->
+  </properties>
+
+  <!-- Milestones 1-2: business services only. Milestone 3+: build with -Pinfra (adds gateway, eureka, config). -->
+  <modules>
+    <module>common-web</module>
+    <module>product-catalog-service</module>
+    <module>inventory-service</module>
+    <module>order-service</module>
+    <module>notification-service</module>
+  </modules>
+
+  <profiles>
+    <profile>
+      <id>infra</id>
+      <modules>
+        <module>discovery-server</module>
+        <module>config-server</module>
+        <module>api-gateway</module>
+      </modules>
+    </profile>
+  </profiles>
+
+  <!-- Versions only. No <dependencies> here: each service declares what it needs. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.davis</groupId>
+        <artifactId>common-web</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+        <!-- Jib builds container images straight from Maven: no Dockerfile, no Docker daemon needed for jib:build -->
+        <plugin>
+          <groupId>com.google.cloud.tools</groupId>
+          <artifactId>jib-maven-plugin</artifactId>
+          <version>${jib.version}</version>
+          <configuration>
+            <from>
+              <image>eclipse-temurin:21-jre</image>   <!-- pin an exact tag/digest before any shared use -->
+            </from>
+            <to>
+              <image>${image.registry}/${project.artifactId}</image>
+              <tags>
+                <tag>${project.version}</tag>
+                <tag>latest</tag>
+              </tags>
+            </to>
+            <container>
+              <user>10001</user>
+              <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+              <jvmFlags>
+                <jvmFlag>-XX:MaxRAMPercentage=75</jvmFlag>
+                <jvmFlag>-XX:+ExitOnOutOfMemoryError</jvmFlag>
+              </jvmFlags>
+            </container>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

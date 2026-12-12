@@ -1,0 +1,8 @@
+# Shared, non-secret settings served by the Config Server (Milestone 3+). Never put secrets here.
+app:
+  currency: USD
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

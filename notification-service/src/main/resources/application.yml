@@ -1,0 +1,34 @@
+# Milestone 1 local settings. From Milestone 3 move shared/service settings into ../config-repo.
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/notification_db
+    username: notification_user
+    password: ${NOTIFICATION_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8084
+  error:
+    include-stacktrace: never
+
+management:
+  server:
+    port: 9084
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  currency: USD

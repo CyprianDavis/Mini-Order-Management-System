@@ -1,0 +1,6 @@
+# Routes, rate limiting and Redis are added at Milestone 3 (see SDD 12.2).
+spring:
+  application:
+    name: api-gateway
+server:
+  port: 8080

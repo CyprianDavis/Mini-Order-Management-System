@@ -1,0 +1,34 @@
+# Milestone 1 local settings. From Milestone 3 move shared/service settings into ../config-repo.
+spring:
+  application:
+    name: product-catalog-service
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/catalog_db
+    username: catalog_user
+    password: ${CATALOG_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+
+management:
+  server:
+    port: 9081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  currency: USD
