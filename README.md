@@ -2,7 +2,6 @@
 
 A microservices-based learning project built with **Java 21, Spring Boot 4.0.9, and Spring Cloud 2025.1.4**. The system demonstrates distributed service communication, independent databases, inventory management, order processing, messaging, resilience, and observability.
 
-The system design is documented in [`docs/sdd`](docs/sdd).
 
 ## Technology Stack
 
