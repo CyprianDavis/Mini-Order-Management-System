@@ -3,8 +3,8 @@ spring:
   application:
     name: product-catalog-service
   datasource:
-    url: jdbc:postgresql://localhost:${DB_PORT:5433}/catalog_db
-    username: catalog_user
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/${DB_PREFIX:mom_}catalog_db
+    username: ${DB_PREFIX:mom_}catalog_user
     password: ${CATALOG_DB_PASSWORD}
   jpa:
     open-in-view: false
@@ -30,5 +30,15 @@ management:
       probes:
         enabled: true
 
+logging:
+  level:
+    org.flywaydb: INFO
+    org.hibernate.SQL: debug
+  pattern:
+    console: "%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %msg%n"
+
+
 app:
   currency: USD
+
+

@@ -21,6 +21,8 @@
   <properties>
     <java.version>21</java.version>
     <spring-cloud.version>2025.1.4</spring-cloud.version>
+    <postgresql.version>42.7.15</postgresql.version>
+
     <jib.version>3.5.1</jib.version>
     <image.registry>mom</image.registry>   <!-- local image prefix, e.g. mom/order-service; set to a registry path to push -->
   </properties>
@@ -48,6 +50,8 @@
   <!-- Versions only. No <dependencies> here: each service declares what it needs. -->
   <dependencyManagement>
     <dependencies>
+
+      <!-- Spring Cloud dependency versions -->
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
@@ -55,11 +59,34 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+
+      <!-- Springdoc OpenAPI -->
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>3.2.1</version>
+      </dependency>
+
+      <!-- PostgreSQL JDBC driver -->
+      <dependency>
+        <groupId>org.postgresql</groupId>
+        <artifactId>postgresql</artifactId>
+        <version>${postgresql.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>3.0.3</version>
+      </dependency>
+
+      <!-- Internal shared library -->
       <dependency>
         <groupId>com.davis</groupId>
         <artifactId>common-web</artifactId>
         <version>${project.version}</version>
       </dependency>
+
     </dependencies>
   </dependencyManagement>
 

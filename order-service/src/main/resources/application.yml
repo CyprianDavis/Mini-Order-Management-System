@@ -3,8 +3,8 @@ spring:
   application:
     name: order-service
   datasource:
-    url: jdbc:postgresql://localhost:${DB_PORT:5433}/order_db
-    username: order_user
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/${DB_PREFIX:mom_}order_db
+    username: ${DB_PREFIX:mom_}order_user
     password: ${ORDER_DB_PASSWORD}
   jpa:
     open-in-view: false
