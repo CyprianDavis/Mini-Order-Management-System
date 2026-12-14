@@ -2,7 +2,7 @@
 # Creates the 4 service databases + owner users inside your EXISTING Postgres container. Safe to re-run.
 # usage: ./create-databases.sh <postgres-container-name>     (find it with: docker ps)
 set -euo pipefail
-CONTAINER=${1:?postgres container name required}
+CONTAINER=${1:-my-postgres}
 PGUSER=${PGUSER:-postgres}
 set -a; source "$(dirname "$0")/../../.env"; set +a
 
