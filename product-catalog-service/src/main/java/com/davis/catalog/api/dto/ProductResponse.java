@@ -2,11 +2,12 @@
 package com.davis.catalog.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-
+@Builder
 @Schema(
         name = "ProductResponse",
         description = "Response containing product details returned by the product catalog API."

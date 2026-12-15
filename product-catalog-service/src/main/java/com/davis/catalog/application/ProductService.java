@@ -1,6 +1,7 @@
 package com.davis.catalog.application;
 
 import com.davis.catalog.api.dto.CreateProductRequest;
+import com.davis.catalog.api.dto.ProductResponse;
 import com.davis.catalog.api.dto.UpdateProductRequest;
 import com.davis.catalog.api.exception.ProductNotFoundException;
 import com.davis.catalog.domain.Product;
@@ -31,8 +32,8 @@ public class ProductService {
       return productRepository.save(product);
   }
 
-public Page<Product> findAll(Pageable pageable){
-      return productRepository.findAll(pageable);
+public Page<ProductResponse> findAll(Pageable pageable){
+      return productRepository.findAll(pageable).map(this::mapToResponse);
 }
 
 public Optional<Product> findBySku(String sku){
@@ -54,8 +55,33 @@ public Product updateProduct(UpdateProductRequest request){
 
     return productRepository.save(product);
 }
+@Transactional(readOnly = true)
+    public Page<ProductResponse> searchProducts(
+            boolean active,
+            String keyword,
+            Pageable pageable) {
 
+        if (keyword == null || keyword.isBlank()) {
+            throw new IllegalArgumentException("Search keyword must not be blank");
+        }
 
-
+        return productRepository
+                .searchByActiveAndKeyword(active, keyword.trim(), pageable)
+                .map(this::mapToResponse);
+    }
+    private ProductResponse mapToResponse(Product product) {
+        return ProductResponse.builder()
+                .id(product.getId())
+                .sku(product.getSku())
+                .name(product.getName())
+                .description(product.getDescription())
+                .unitPrice(product.getUnitPrice())
+                .currency(product.getCurrency())
+                .active(product.isActive())
+                .version(product.getVersion())
+                .createdAt(product.getCreatedAt())
+                .updatedAt(product.getUpdatedAt())
+                .build();
+    }
 
 }
