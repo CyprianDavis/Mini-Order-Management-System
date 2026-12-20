@@ -39,7 +39,7 @@ public record CreateProductRequest(
                 maxLength = 100
         )
         @NotBlank
-        @Size(max = 100)
+        @Size(max = 500)
         String description,
 
         @Schema(

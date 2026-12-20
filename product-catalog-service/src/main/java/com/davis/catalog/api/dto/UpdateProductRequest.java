@@ -23,9 +23,9 @@ public record UpdateProductRequest(
         @Schema(
                 description = "Updated unique product stock keeping unit (SKU).",
                 example = "LAPTOP-DELL-001",
-                requiredMode = Schema.RequiredMode.REQUIRED
+                requiredMode = Schema.RequiredMode.NOT_REQUIRED
         )
-        @NotBlank
+
         String sku,
 
         @Schema(
@@ -39,9 +39,9 @@ public record UpdateProductRequest(
                 example = "1250000.00",
                 minimum = "0.00",
                 maximum = "99999999999999999.99",
-                requiredMode = Schema.RequiredMode.REQUIRED
+                requiredMode = Schema.RequiredMode.NOT_REQUIRED
         )
-        @NotNull
+
         @DecimalMin("0.00")
         @Digits(integer = 17, fraction = 2)
         BigDecimal unitPrice,
@@ -50,20 +50,19 @@ public record UpdateProductRequest(
                 description = "Three-letter ISO 4217 currency code in uppercase.",
                 example = "UGX",
                 pattern = "^[A-Z]{3}$",
-                requiredMode = Schema.RequiredMode.REQUIRED,
+                requiredMode = Schema.RequiredMode.NOT_REQUIRED,
                 minLength = 3,
                 maxLength = 3
         )
-        @NotBlank
+
         @Pattern(regexp = "^[A-Z]{3}$")
         String currency,
 
         @Schema(
                 description = "Indicates whether the product is active and available for use.",
                 example = "true",
-                requiredMode = Schema.RequiredMode.REQUIRED
+                requiredMode = Schema.RequiredMode.NOT_REQUIRED
         )
-        @NotNull
         Boolean active
 
 ) {}
