@@ -11,27 +11,41 @@
   <name>config-server</name>
 
   <dependencies>
-    <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-config-server</artifactId></dependency>
-    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+
+    <!-- Spring Cloud Config Server: provides centralized external configuration management -->
+    <dependency>
+      <groupId>org.springframework.cloud</groupId>
+      <artifactId>spring-cloud-config-server</artifactId>
+    </dependency>
+
+    <!-- Spring Boot Actuator: exposes application health and monitoring endpoints -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
   </dependencies>
 
   <build>
     <plugins>
+
+      <!-- Spring Boot application packaging and execution -->
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+
+      <!-- Jib: builds container images without requiring a Dockerfile -->
       <plugin>
         <groupId>com.google.cloud.tools</groupId>
         <artifactId>jib-maven-plugin</artifactId>
         <configuration>
           <container>
-            <ports>
-              <port>8888</port>
-            </ports>
+            <port>8888</port>
           </container>
         </configuration>
       </plugin>
+
     </plugins>
   </build>
 </project>

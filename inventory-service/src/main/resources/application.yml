@@ -15,8 +15,7 @@ spring:
 
 server:
   port: 8082
-  error:
-    include-stacktrace: never
+
 
 management:
   server:
@@ -30,5 +29,11 @@ management:
       probes:
         enabled: true
 
+logging:
+  level:
+    org.flywaydb: INFO
+    org.hibernate.sql: DEBUG
+  pattern:
+    console: "%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %msg%n"
 app:
   currency: USD

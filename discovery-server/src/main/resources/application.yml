@@ -1,9 +1,17 @@
 spring:
   application:
     name: discovery-server
+  config:
+    import: "optional:configserver:http://localhost:8888/"
+
+
 server:
   port: 8761
+
 eureka:
   client:
     register-with-eureka: false
     fetch-registry: false
+logging:
+  pattern:
+  console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
