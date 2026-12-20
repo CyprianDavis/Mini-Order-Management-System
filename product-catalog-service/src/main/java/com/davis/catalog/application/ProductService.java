@@ -3,6 +3,7 @@ package com.davis.catalog.application;
 import com.davis.catalog.api.dto.CreateProductRequest;
 import com.davis.catalog.api.dto.ProductResponse;
 import com.davis.catalog.api.dto.UpdateProductRequest;
+import com.davis.catalog.api.exception.DuplicateProductException;
 import com.davis.catalog.api.exception.ProductNotFoundException;
 import com.davis.catalog.domain.Product;
 import com.davis.catalog.infrastructure.persistence.ProductRepository;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,44 +22,69 @@ import java.util.Optional;
 public class ProductService {
   private final   ProductRepository productRepository;
 
-  @Transactional
-  public Product saveProduct(CreateProductRequest request){
-      Product product = Product.builder()
-              .name(request.name())
-              .sku(request.sku())
-              .description(request.description())
-              .unitPrice(request.unitPrice())
-              .currency(request.currency())
-              .build();
-      return productRepository.save(product);
-  }
+    @Transactional
+    public ProductResponse saveProduct(CreateProductRequest request) {
+
+        if (productRepository.existsBySkuIgnoreCase(request.sku())) {
+            throw new DuplicateProductException(
+                    "Product with SKU " + request.sku() + " already exists"
+            );
+        }
+
+        Product product = Product.builder()
+                .name(request.name())
+                .sku(request.sku())
+                .description(request.description())
+                .unitPrice(request.unitPrice())
+                .currency(request.currency())
+                .build();
+
+        Product savedProduct = productRepository.save(product);
+
+        return mapToResponse(savedProduct);
+    }
 
 public Page<ProductResponse> findAll(Pageable pageable){
       return productRepository.findAll(pageable).map(this::mapToResponse);
 }
 
-public Optional<Product> findBySku(String sku){
-      return productRepository.findBySkuIgnoreCase(sku);
+
+    public Optional<ProductResponse> findById(UUID identifier) {
+        return productRepository.findById(identifier)
+                .map(this::mapToResponse);
+    }
+
+
+public Optional<ProductResponse> findBySku(String sku){
+      return productRepository.findBySkuIgnoreCase(sku).map(this::mapToResponse);
 }
+    @Transactional
+    public ProductResponse updateProduct(UUID id, UpdateProductRequest request) {
 
-public Product updateProduct(UpdateProductRequest request){
-    Product product = productRepository.findBySkuIgnoreCase(request.sku())
-            .orElseThrow(() -> new ProductNotFoundException("Product Not Found"+ request.sku()));
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id.toString()));
 
-    product.update(
-            request.name(),
-            request.sku(),
-            request.description(),
-            request.unitPrice(),
-            request.currency(),
-            request.active()
-    );
+        if (request.sku() != null) {
+            String sku = request.sku().trim();
+            if (productRepository.existsBySkuIgnoreCaseAndIdNot(sku, id)) {
+                throw new DuplicateProductException(
+                        "Product with SKU " + sku + " already exists");
+            }
+            product.setSku(sku);
+        }
 
-    return productRepository.save(product);
-}
-@Transactional(readOnly = true)
+        if (request.name() != null) product.setName(request.name().trim());
+        if (request.description() != null) product.setDescription(request.description());
+        if (request.unitPrice() != null) product.setUnitPrice(request.unitPrice());
+        if (request.currency() != null) product.setCurrency(request.currency());
+        if (request.active() != null) product.setActive(request.active());
+
+        return mapToResponse(productRepository.saveAndFlush(product));
+    }
+
+
     public Page<ProductResponse> searchProducts(
-            boolean active,
+            Boolean active,
             String keyword,
             Pageable pageable) {
 
@@ -66,9 +93,11 @@ public Product updateProduct(UpdateProductRequest request){
         }
 
         return productRepository
-                .searchByActiveAndKeyword(active, keyword.trim(), pageable)
+                .searchProducts(active, keyword.trim(), pageable)
                 .map(this::mapToResponse);
     }
+
+
     private ProductResponse mapToResponse(Product product) {
         return ProductResponse.builder()
                 .id(product.getId())

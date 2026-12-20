@@ -20,3 +20,4 @@ CREATE TABLE reservation_item (
   quantity       INTEGER NOT NULL CHECK (quantity > 0),
   PRIMARY KEY (reservation_id, product_id)
 );
+

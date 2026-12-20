@@ -37,7 +37,8 @@ public class Product {
 
     @Column(nullable = false, length = 3)
     private String currency;
-
+    
+    @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
 
@@ -66,19 +67,5 @@ public class Product {
         this.updatedAt = OffsetDateTime.now();
     }
 
-    public void update(
-            String name,
-            String sku,
-            String description,
-            BigDecimal unitPrice,
-            String currency,
-            Boolean active
-    ) {
-        this.name = name;
-        this.sku = sku;
-        this.description = description;
-        this.unitPrice = unitPrice;
-        this.currency = currency;
-        this.active = active;
-    }
+
 }

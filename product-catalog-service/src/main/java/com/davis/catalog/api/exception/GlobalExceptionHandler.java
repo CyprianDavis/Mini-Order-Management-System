@@ -4,6 +4,7 @@ package com.davis.catalog.api.exception;
 import com.davis.common.web.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -96,7 +97,16 @@ public class GlobalExceptionHandler {
                 null
         );
     }
+    @ExceptionHandler(DuplicateProductException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateProduct(
+            DuplicateProductException exception) {
 
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                exception.getMessage(),
+                null
+        );
+    }
     private ResponseEntity<ApiErrorResponse> buildErrorResponse(
             HttpStatus status,
             String message,
@@ -112,4 +122,6 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(status).body(response);
     }
+
+
 }

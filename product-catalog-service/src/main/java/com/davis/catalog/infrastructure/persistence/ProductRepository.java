@@ -20,16 +20,18 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 
     @Query("""
     SELECT p FROM Product p
-    WHERE p.active = :active
+    WHERE (:active IS NULL OR p.active = :active)
       AND (
           LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
           OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :keyword, '%'))
           OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
       )
     """)
-    Page<Product> searchByActiveAndKeyword(
-            @Param("active") boolean active,
+    Page<Product> searchProducts(
+            @Param("active") Boolean active,
             @Param("keyword") String keyword,
             Pageable pageable
     );
+
+    boolean existsBySkuIgnoreCaseAndIdNot(String sku, UUID id);
 }
