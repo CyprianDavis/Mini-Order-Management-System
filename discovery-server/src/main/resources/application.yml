@@ -1,12 +1,32 @@
 spring:
   application:
     name: discovery-server
-  config:
-    import: "optional:configserver:http://localhost:8888/"
-
-
 server:
-  port: 8761
+   port: 8761
+#  config:
+#    import: "optional:configserver:http://localhost:8888/"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Eureka Service Discovery for Mini Order Management System
+    version: 0.1.0-SNAPSHOT
+    developer: SSEREMBA CYPRIAN DAVIS
+
 
 eureka:
   client:

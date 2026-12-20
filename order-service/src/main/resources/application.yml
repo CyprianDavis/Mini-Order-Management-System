@@ -15,8 +15,7 @@ spring:
 
 server:
   port: 8083
-  error:
-    include-stacktrace: never
+
 
 management:
   server:
@@ -29,6 +28,15 @@ management:
     health:
       probes:
         enabled: true
+  info:
+    env:
+      enabled: true
+info:
+  app:
+    name: ${spring.application.name}
+    description: Order Management Service for Mini Order Management System
+    version: 0.1.0-SNAPSHOT
+    developer: SSEREMBA CYPRIAN DAVIS
 
 app:
   currency: USD

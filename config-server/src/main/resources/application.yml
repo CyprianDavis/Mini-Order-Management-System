@@ -10,3 +10,24 @@ spring:
           search-locations: file:${CONFIG_REPO_PATH:../config-repo}
 server:
   port: 8888
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: Centralized Configuration Server for Mini Order Management System
+    version: 0.1.0-SNAPSHOT
+    developer: SSEREMBA CYPRIAN DAVIS
+

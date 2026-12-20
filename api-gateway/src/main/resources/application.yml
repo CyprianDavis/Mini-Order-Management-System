@@ -4,3 +4,22 @@ spring:
     name: api-gateway
 server:
   port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          health,info,prometheus
+
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: API Gateway for Mini Order Management System
+    version: 0.1.0-SNAPSHOT
+    developer: SSEREMBA CYPRIAN DAVIS
+
