@@ -4,6 +4,7 @@ package com.davis.inventory.domain;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.OffsetDateTime;
@@ -11,13 +12,14 @@ import java.util.UUID;
 
 @Entity
 @AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
 @Table(name = "stock_item")
 public class StockItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "product_id", nullable = false, updatable = false)
     private UUID productId;
 
     @Column(name = "on_hand_quantity", nullable = false)
@@ -45,7 +47,7 @@ public class StockItem {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
-protected  StockItem(){}
+
 
     @PrePersist
     protected void onCreate() {
