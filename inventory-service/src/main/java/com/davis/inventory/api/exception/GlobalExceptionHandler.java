@@ -110,6 +110,23 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductNotFound(
+            ProductNotFoundException exception) {
+
+        HttpStatus status = HttpStatus.NOT_FOUND;
+
+        return buildErrorResponse(status, exception.getMessage(), null);
+    }
+
+    @ExceptionHandler(ProductCatalogUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductCatalogUnavailable(
+            ProductCatalogUnavailableException exception) {
+
+        HttpStatus status = HttpStatus.SERVICE_UNAVAILABLE;
+
+        return buildErrorResponse(status, exception.getMessage(), null);
+    }
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException exception) {

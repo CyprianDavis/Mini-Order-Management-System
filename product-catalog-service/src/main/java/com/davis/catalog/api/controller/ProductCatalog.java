@@ -99,7 +99,7 @@ public class ProductCatalog {
                     content = @Content
             )
     })
-    public ResponseEntity<ApiResponse<ProductResponse>> getById(
+    public ResponseEntity<ApiResponse<ProductResponse>> getProductById(
 
             @Parameter(
                     description = "Unique product UUID",
