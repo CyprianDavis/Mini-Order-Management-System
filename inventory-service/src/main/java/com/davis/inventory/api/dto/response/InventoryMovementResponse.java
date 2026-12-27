@@ -1,6 +1,6 @@
 package com.davis.inventory.api.dto.response;
 
-import com.davis.inventory.domain.MovementType;
+import com.davis.inventory.domain.InventoryMovementType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.OffsetDateTime;
@@ -35,7 +35,7 @@ public record InventoryMovementResponse(
         UUID reservationId,
 
         @Schema(description = "Type of inventory movement")
-        MovementType movementType,
+        InventoryMovementType movementType,
 
         @Schema(description = "Change in on-hand quantity", example = "-3")
         int onHandDelta,

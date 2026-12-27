@@ -3,6 +3,7 @@ package com.davis.inventory.infrastructure.client;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -16,14 +17,26 @@ import org.springframework.web.service.invoker.HttpServiceProxyFactory;
 public class HttpClientConfig {
 
     /**
-     * Creates a load-balanced RestClient.Builder.
+     * Provides a regular RestClient.Builder.
      *
-     * @LoadBalanced enables Spring Cloud LoadBalancer to resolve
-     * service names through service discovery (Eureka).
+     * @Primary makes this the default builder when a dependency
+     * is requested by type without a specific qualifier.
      *
-     * @Scope("prototype") ensures a new builder instance is created
-     * whenever this bean is requested. This avoids sharing a mutable
-     * RestClient.Builder across different clients.
+     * Eureka uses this builder for communication with its
+     * registry server, without load-balancing interception.
+     */
+    @Bean
+    @Primary
+    @Scope("prototype")
+    public RestClient.Builder restClientBuilder() {
+        return RestClient.builder();
+    }
+
+    /**
+     * Provides a load-balanced RestClient.Builder.
+     *
+     * Spring Cloud LoadBalancer intercepts requests made
+     * using this builder and resolves service names through Eureka.
      */
     @Bean
     @LoadBalanced
@@ -33,36 +46,26 @@ public class HttpClientConfig {
     }
 
     /**
-     * Creates the HTTP client proxy for the Product Catalog Service.
+     * Creates the HTTP client proxy for Product Catalog Service.
      *
-     * The service name "product-catalog-service" is resolved through
-     * Eureka and Spring Cloud LoadBalancer instead of using a fixed IP.
-     *
-     * HttpServiceProxyFactory generates an implementation of
-     * ProductCatalogHttpClient from its HTTP exchange annotations.
-     *
-     * @param builder load-balanced RestClient builder
-     * @return configured ProductCatalogHttpClient proxy
+     * @LoadBalanced explicitly selects the load-balanced builder,
+     * rather than the @Primary regular builder.
      */
     @Bean
     public ProductCatalogHttpClient productCatalogHttpClient(
             @LoadBalanced RestClient.Builder builder) {
 
-        // Configure the base URL using the Product Catalog service name.
         RestClient restClient = builder
                 .baseUrl("http://product-catalog-service")
                 .build();
 
-        // Adapt RestClient so it can be used by Spring HTTP Service Clients.
         RestClientAdapter adapter = RestClientAdapter.create(restClient);
 
-        // Build a factory that generates HTTP client implementations.
         HttpServiceProxyFactory factory =
                 HttpServiceProxyFactory
                         .builderFor(adapter)
                         .build();
 
-        // Generate and return the implementation of the HTTP interface.
         return factory.createClient(ProductCatalogHttpClient.class);
     }
 }

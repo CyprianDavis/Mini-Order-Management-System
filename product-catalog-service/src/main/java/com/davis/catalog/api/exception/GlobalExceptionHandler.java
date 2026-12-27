@@ -4,6 +4,7 @@ package com.davis.catalog.api.exception;
 import com.davis.common.web.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -86,17 +87,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
-            Exception exception) {
 
-        // Log the exception internally; do not expose implementation details.
-        return buildErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected error occurred",
-                null
-        );
-    }
     @ExceptionHandler(DuplicateProductException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateProduct(
             DuplicateProductException exception) {
@@ -123,5 +114,31 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(response);
     }
 
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
+            Exception exception,
+            HttpServletRequest request) {
+
+        log.error(
+                "Unexpected error occurred while processing request: {} {}",
+                request.getMethod(),
+                request.getRequestURI(),
+                exception
+        );
+
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                OffsetDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                "An unexpected error occurred",
+                null
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
 
 }
