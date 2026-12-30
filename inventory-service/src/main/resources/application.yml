@@ -44,8 +44,10 @@ eureka:
     register-with-eureka: true
     fetch-registry: true
 
-
-
+inventory:
+  reservation:
+    expiry-days: 7
+    expiry-check-interval: 60000
 
 logging:
   level:

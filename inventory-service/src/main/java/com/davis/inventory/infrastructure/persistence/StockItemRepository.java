@@ -71,4 +71,75 @@ public interface StockItemRepository extends JpaRepository<StockItem, UUID> {
             @Param("productId") UUID productId,
             @Param("quantityDelta") int quantityDelta
     );
+
+
+
+
+    /**
+     * Reserves stock only when sufficient available quantity exists.
+     *
+     * @param productId product identifier
+     * @param quantity  quantity to reserve
+     * @return number of rows updated
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+        UPDATE stock_item
+        SET reserved_quantity = reserved_quantity + :quantity,
+            version = version + 1,
+            updated_at = NOW()
+        WHERE product_id = :productId
+          AND on_hand_quantity - reserved_quantity >= :quantity
+        """, nativeQuery = true)
+    int reserveStock(
+            @Param("productId") UUID productId,
+            @Param("quantity") int quantity
+    );
+
+
+    /**
+     * Releases previously reserved stock.
+     *
+     * @param productId product identifier
+     * @param quantity  quantity to release
+     * @return number of rows updated
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+        UPDATE stock_item
+        SET reserved_quantity = reserved_quantity - :quantity,
+            version = version + 1,
+            updated_at = NOW()
+        WHERE product_id = :productId
+          AND reserved_quantity >= :quantity
+        """, nativeQuery = true)
+    int releaseReservedStock(
+            @Param("productId") UUID productId,
+            @Param("quantity") int quantity
+    );
+
+
+    /**
+     * Commits a reservation by reducing both on-hand
+     * and reserved quantities.
+     *
+     * @param productId product identifier
+     * @param quantity  quantity to commit
+     * @return number of rows updated
+     */
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+        UPDATE stock_item
+        SET on_hand_quantity = on_hand_quantity - :quantity,
+            reserved_quantity = reserved_quantity - :quantity,
+            version = version + 1,
+            updated_at = NOW()
+        WHERE product_id = :productId
+          AND on_hand_quantity >= :quantity
+          AND reserved_quantity >= :quantity
+        """, nativeQuery = true)
+    int commitReservedStock(
+            @Param("productId") UUID productId,
+            @Param("quantity") int quantity
+    );
 }
