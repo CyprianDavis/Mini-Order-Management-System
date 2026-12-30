@@ -119,6 +119,25 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(DuplicateReservationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateReservation(
+            DuplicateReservationException exception
+    ) {
+        log.warn("Duplicate reservation request: {}", exception.getMessage());
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                OffsetDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.getReasonPhrase(),
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidRequestBody(
             HttpMessageNotReadableException exception) {
@@ -146,6 +165,24 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(StockItemNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleStockItemNotFound(
+            StockItemNotFoundException exception
+    ) {
+        log.warn("Stock item not found: {}", exception.getMessage());
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                OffsetDateTime.now(),
+                HttpStatus.NOT_FOUND.value(),
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(response);
+    }
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleProductNotFound(
             ProductNotFoundException exception) {

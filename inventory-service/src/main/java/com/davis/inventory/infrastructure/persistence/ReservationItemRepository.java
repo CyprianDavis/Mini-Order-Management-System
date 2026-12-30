@@ -11,4 +11,5 @@ public interface ReservationItemRepository
         extends JpaRepository<ReservationItem, ReservationItemId> {
 
     List<ReservationItem> findByReservationId(UUID reservationId);
+
 }

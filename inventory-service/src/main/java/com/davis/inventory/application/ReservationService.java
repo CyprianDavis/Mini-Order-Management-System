@@ -3,6 +3,8 @@ package com.davis.inventory.application;
 import com.davis.inventory.api.dto.request.CreateReservationRequest;
 import com.davis.inventory.api.dto.response.ReservationItemResponse;
 import com.davis.inventory.api.dto.response.ReservationResponse;
+import com.davis.inventory.api.exception.DuplicateReservationException;
+import com.davis.inventory.api.exception.StockItemNotFoundException;
 import com.davis.inventory.domain.InventoryMovement;
 import com.davis.inventory.domain.InventoryMovementType;
 import com.davis.inventory.domain.Reservation;
@@ -15,7 +17,7 @@ import com.davis.inventory.infrastructure.persistence.ReservationRepository;
 import com.davis.inventory.infrastructure.persistence.StockItemRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+import com.davis.inventory.infrastructure.config.ReservationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,12 +31,13 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class ReservationService {
-    @Value("${inventory.reservation.expiry-days:7}")
-    private long reservationExpiryDays;
+
+
     private final ReservationRepository reservationRepository;
     private final StockItemRepository stockItemRepository;
     private final InventoryMovementRepository inventoryMovementRepository;
     private final ProductCatalogClient productCatalogClient;
+    private final ReservationProperties reservationProperties;
 
     /**
      * Reserves stock for an order.
@@ -44,7 +47,7 @@ public class ReservationService {
 
         // An order should only have one reservation.
         if (reservationRepository.existsByOrderId(request.orderId())) {
-            throw new IllegalStateException(
+            throw new DuplicateReservationException(
                     "A reservation already exists for order: " + request.orderId()
             );
         }
@@ -70,7 +73,7 @@ public class ReservationService {
         reservation.setOrderId(request.orderId());
         reservation.setStatus(ReservationStatus.ACTIVE);
         reservation.setExpiresAt(
-                OffsetDateTime.now().plusDays(reservationExpiryDays)
+                OffsetDateTime.now().plusDays(reservationProperties.getExpiryDays())
         );
 
 
@@ -88,7 +91,7 @@ public class ReservationService {
 
             // Find the corresponding stock record.
             StockItem stockItem = stockItemRepository.findById(item.productId())
-                    .orElseThrow(() -> new EntityNotFoundException(
+                    .orElseThrow(() -> new StockItemNotFoundException(
                             "Stock record not found for product: " + item.productId()
                     ));
 
@@ -139,8 +142,11 @@ public class ReservationService {
     @Transactional
     public ReservationResponse releaseReservation(UUID reservationId) {
 
-        Reservation reservation = findReservation(reservationId);
-
+        Reservation reservation = reservationRepository
+                .findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Reservation not found: " + reservationId
+                ));
         validateActiveReservation(reservation);
 
         List<InventoryMovement> movements = new ArrayList<>();
@@ -188,7 +194,12 @@ public class ReservationService {
     @Transactional
     public ReservationResponse commitReservation(UUID reservationId) {
 
-        Reservation reservation = findReservation(reservationId);
+        Reservation reservation = reservationRepository
+                .findByIdForUpdate(reservationId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Reservation not found: " + reservationId
+                ));
+
 
         validateActiveReservation(reservation);
 
@@ -231,6 +242,81 @@ public class ReservationService {
         return mapToResponse(reservation);
     }
 
+
+    @Transactional
+    public void expireReservation(UUID reservationId) {
+
+        // Obtain a database lock before processing the reservation.
+        Reservation reservation = reservationRepository
+                .findByIdForUpdate(reservationId)
+                .orElse(null);
+
+        // Reservation may have been deleted or may no longer exist.
+        if (reservation == null) {
+            return;
+        }
+
+        // Only active reservations can expire.
+        if (reservation.getStatus() != ReservationStatus.ACTIVE) {
+            return;
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        // Ensure the reservation's expiry time has actually passed.
+        if (reservation.getExpiresAt() == null ||
+                reservation.getExpiresAt().isAfter(now)) {
+            return;
+        }
+
+        List<InventoryMovement> movements = new ArrayList<>();
+
+        // Release the reserved stock for every item in the reservation.
+        for (ReservationItem item : reservation.getItems()) {
+
+            int updatedRows = stockItemRepository.releaseReservedStock(
+                    item.getStockItem().getProductId(),
+                    item.getQuantity()
+            );
+
+            // Abort the transaction if stock could not be released.
+            if (updatedRows == 0) {
+                throw new IllegalStateException(
+                        "Unable to release reserved stock for product: "
+                                + item.getStockItem().getProductId()
+                );
+            }
+
+            // Record the stock release in the inventory movement history.
+            InventoryMovement movement = InventoryMovement.builder()
+                    .eventId(UUID.randomUUID())
+                    .stockItem(item.getStockItem())
+                    .reservation(reservation)
+                    .movementType(InventoryMovementType.RELEASE)
+                    .onHandDelta(0)
+                    .reservedDelta(-item.getQuantity())
+                    .reason("Stock released automatically because reservation expired")
+                    .build();
+
+            movements.add(movement);
+        }
+
+        // Update the reservation's status after processing all items.
+        reservation.setStatus(ReservationStatus.EXPIRED);
+
+        // Persist all inventory movement records.
+        inventoryMovementRepository.saveAll(movements);
+
+        // Persist the updated reservation status.
+        reservationRepository.save(reservation);
+    }
+
+
+
+
+
+
+
     private Reservation findReservation(UUID reservationId) {
         return reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -268,5 +354,8 @@ public class ReservationService {
                 reservation.getCreatedAt(),
                 reservation.getUpdatedAt()
         );
+
+
+
     }
 }
